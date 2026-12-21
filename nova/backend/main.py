@@ -30,19 +30,43 @@ def get_knowledge_response(message, history=None):
     text = message.lower()
     history = history or []
 
-    if any(term in text for term in [
-        "the second one", "second service", "number two"
-    ]):
-        previous = " ".join(
-            item["content"].lower()
-            for item in history
-            if item["role"] == "assistant"
-        )
-        if "task assistance" in previous:
-            return (
+    previous = " ".join(
+        item["content"].lower()
+        for item in history
+        if item["role"] == "assistant"
+    )
+
+    if "taskbridge offers:" in previous:
+        services = {
+            "first": (
+                "Digital Solutions provides accessible digital "
+                "assistance designed around customer needs."
+            ),
+            "second": (
                 "Task Assistance helps customers identify and "
                 "connect with solutions for their everyday tasks."
+            ),
+            "third": (
+                "Customer Support focuses on communication, "
+                "reliability, and a positive customer experience."
             )
+        }
+
+        if any(term in text for term in [
+            "first one", "first service", "number one"
+        ]):
+            return services["first"]
+
+        if any(term in text for term in [
+            "second one", "second service", "number two"
+        ]):
+            return services["second"]
+
+        if any(term in text for term in [
+            "third one", "third service", "number three",
+            "last one", "last service"
+        ]):
+            return services["third"]
 
 
     if any(word in text for word in ["service", "services", "offer"]):
@@ -64,6 +88,31 @@ def get_knowledge_response(message, history=None):
 
     if "customer support" in text:
         return "TASKBRIDGE Customer Support focuses on communication, reliability, and a positive customer experience."
+
+    if any(phrase in text for phrase in [
+        "give me an example", "tell me more",
+        "explain further", "how does that help",
+        "can you explain"
+    ]):
+        if "task assistance" in previous:
+            return (
+                "Task Assistance helps customers identify "
+                "solutions for everyday tasks. For example, "
+                "NOVA can explain TASKBRIDGE services and "
+                "guide customers towards relevant assistance."
+            )
+
+        if "digital solutions" in previous:
+            return (
+                "Digital Solutions provides accessible digital "
+                "assistance designed around customer needs."
+            )
+
+        if "customer support" in previous:
+            return (
+                "Customer Support focuses on clear communication "
+                "and a positive customer experience."
+            )
 
     return None
 
