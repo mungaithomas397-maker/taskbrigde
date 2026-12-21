@@ -213,3 +213,118 @@ footer {
         width: 100%;
     }
 }
+
+/* =====================================
+   NOVA AI ASSISTANT
+===================================== */
+
+.nova-section {
+    background: #f4f8ff;
+    text-align: center;
+}
+
+.nova-section h2 {
+    color: #102d59;
+    margin-bottom: 12px;
+}
+
+.nova-section > p {
+    color: #555;
+    margin-bottom: 30px;
+}
+
+.nova-chat {
+    max-width: 650px;
+    margin: 0 auto;
+    background: #ffffff;
+    border: 1px solid #dce6f5;
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 5px 20px rgba(16, 45, 89, 0.08);
+    text-align: left;
+}
+
+.nova-header {
+    background: #102d59;
+    color: #ffffff;
+    padding: 18px 22px;
+}
+
+.nova-header h3 {
+    margin: 0 0 5px;
+}
+
+.nova-header span {
+    font-size: 13px;
+    color: #b9d5ff;
+}
+
+.chat-messages {
+    min-height: 220px;
+    max-height: 350px;
+    overflow-y: auto;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.chat-message {
+    max-width: 85%;
+    padding: 12px 15px;
+    border-radius: 10px;
+    line-height: 1.5;
+}
+
+.nova-message {
+    background: #edf3fc;
+    color: #102d59;
+    align-self: flex-start;
+}
+
+.user-message {
+    background: #1769d2;
+    color: #ffffff;
+    align-self: flex-end;
+}
+
+.nova-chat-form {
+    display: flex;
+    gap: 10px;
+    padding: 15px;
+    border-top: 1px solid #e5eaf2;
+}
+
+.nova-chat-form input {
+    flex: 1;
+    min-width: 0;
+    padding: 12px;
+    border: 1px solid #ccd7e6;
+    border-radius: 7px;
+    outline-color: #1769d2;
+}
+
+.nova-chat-form button {
+    background: #1769d2;
+    color: #ffffff;
+    border: none;
+    border-radius: 7px;
+    padding: 12px 20px;
+    cursor: pointer;
+}
+
+.nova-chat-form button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+@media (max-width: 600px) {
+    .nova-chat-form {
+        gap: 7px;
+    }
+
+    .nova-chat-form button {
+        padding: 10px 14px;
+    }
+}
+

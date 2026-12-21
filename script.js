@@ -77,3 +77,78 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
 });
+
+
+// =====================================
+// NOVA AI CHAT CONNECTION
+// =====================================
+
+document.addEventListener("DOMContentLoaded", () => {
+    const chatForm = document.querySelector("#nova-chat-form");
+    const chatInput = document.querySelector("#nova-input");
+    const chatMessages = document.querySelector("#chat-messages");
+    const sendButton = document.querySelector("#nova-send");
+
+    let conversationId = null;
+
+    const NOVA_API_URL =
+        "https://crispy-fishstick-6vxg955p4rpvcr5qj-8002.app.github.dev";
+
+    if (!chatForm || !chatInput || !chatMessages || !sendButton) {
+        return;
+    }
+
+    function addMessage(message, sender) {
+        const element = document.createElement("div");
+
+        element.classList.add(
+            "chat-message",
+            sender === "user" ? "user-message" : "nova-message"
+        );
+
+        element.textContent = message;
+        chatMessages.appendChild(element);
+        chatMessages.scrollTop = chatMessages.scrollHeight;
+    }
+
+    chatForm.addEventListener("submit", async (event) => {
+        event.preventDefault();
+
+        const message = chatInput.value.trim();
+        if (!message) return;
+
+        addMessage(message, "user");
+        chatInput.value = "";
+        sendButton.disabled = true;
+        sendButton.textContent = "Sending...";
+
+        try {
+            const response = await fetch(`${NOVA_API_URL}/chat`, {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({ message, conversation_id: conversationId })
+            });
+
+            if (!response.ok) {
+                throw new Error(`API error: ${response.status}`);
+            }
+
+            const data = await response.json();
+            conversationId = data.conversation_id;
+            addMessage(data.response, "nova");
+
+        } catch (error) {
+            console.error("NOVA connection error:", error);
+            addMessage(
+                "I cannot connect to NOVA right now. Please try again.",
+                "nova"
+            );
+        } finally {
+            sendButton.disabled = false;
+            sendButton.textContent = "Send";
+            chatInput.focus();
+        }
+    });
+});
