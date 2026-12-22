@@ -1,0 +1,80 @@
+from fastapi.testclient import TestClient
+from nova.backend.api import app, conversation_memory
+import nova.backend.api as api
+
+
+client = TestClient(app)
+
+
+def test_health_endpoint():
+    response = client.get("/health")
+    assert response.status_code == 200
+    assert response.json()["status"] == "healthy"
+
+
+def test_root_endpoint():
+    response = client.get("/")
+    assert response.status_code == 200
+    assert response.json()["system"] == "NOVA"
+
+
+def test_chat_endpoint(monkeypatch):
+    monkeypatch.setattr(
+        api,
+        "process_message",
+        lambda message, history: "Hello from NOVA"
+    )
+
+    response = client.post(
+        "/chat",
+        json={"message": "Hello"}
+    )
+
+    assert response.status_code == 200
+    assert response.json()["response"] == "Hello from NOVA"
+    assert response.json()["conversation_id"]
+
+
+def test_conversation_continuity(monkeypatch):
+    conversation_id = "test-api-continuity"
+    conversation_memory.clear_history(conversation_id)
+    received = []
+
+    def fake_process(message, history):
+        received.append(list(history))
+        return "Response received"
+
+    monkeypatch.setattr(api, "process_message", fake_process)
+
+    try:
+        client.post(
+            "/chat",
+            json={
+                "message": "Hello",
+                "conversation_id": conversation_id
+            }
+        )
+
+        client.post(
+            "/chat",
+            json={
+                "message": "Tell me more",
+                "conversation_id": conversation_id
+            }
+        )
+
+        assert len(received) == 2
+        assert len(received[1]) == 2
+        assert received[1][0]["content"] == "Hello"
+    finally:
+        conversation_memory.clear_history(conversation_id)
+
+
+def test_chat_rejects_missing_message():
+    response = client.post("/chat", json={})
+    assert response.status_code == 422
+
+
+def test_chat_rejects_non_string_message():
+    response = client.post("/chat", json={"message": 123})
+    assert response.status_code == 422
