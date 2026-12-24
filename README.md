@@ -32,3 +32,11 @@ For development:
 - In-process conversation memory
 - API endpoints
 - Automated tests
+
+## API protections
+
+- Chat messages limited to 2,000 characters.
+- CORS restricted to the configured TASKBRIDGE website origin.
+- Generic error responses protect internal processing details.
+- Chat rate limit: 5 requests per minute per client IP.
+- Rate limiting currently uses in-memory storage and is intended for development, not multi-worker production deployment.
