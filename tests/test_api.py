@@ -78,3 +78,39 @@ def test_chat_rejects_missing_message():
 def test_chat_rejects_non_string_message():
     response = client.post("/chat", json={"message": 123})
     assert response.status_code == 422
+
+
+def test_chat_rejects_overlong_message():
+    response = client.post("/chat", json={"message": "A" * 2001})
+    assert response.status_code == 422
+
+
+def test_chat_handles_processing_error(monkeypatch):
+    def fail_processing(message, history):
+        raise RuntimeError("Internal database details")
+    monkeypatch.setattr(api, "process_message", fail_processing)
+    response = client.post("/chat", json={"message": "Hello"})
+    assert response.status_code == 500
+    assert "Internal database details" not in response.text
+
+
+def test_cors_allows_taskbridge_origin():
+    response = client.options("/chat", headers={"Origin": "https://crispy-fishstick-6vxg955p4rpvcr5qj-5500.app.github.dev", "Access-Control-Request-Method": "POST"})
+    assert response.headers.get("access-control-allow-origin") == "https://crispy-fishstick-6vxg955p4rpvcr5qj-5500.app.github.dev"
+
+
+def test_cors_rejects_unknown_origin():
+    response = client.options("/chat", headers={"Origin": "https://example.com", "Access-Control-Request-Method": "POST"})
+    assert "access-control-allow-origin" not in response.headers
+def test_chat_rate_limit(monkeypatch):
+    api._request_times.clear()
+    monkeypatch.setattr(api, "RATE_LIMIT", 5)
+    monkeypatch.setattr(api, "process_message", lambda message, history: "NOVA response")
+
+    for i in range(5):
+        response = client.post("/chat", json={"message": f"Message {i}"})
+        assert response.status_code == 200
+
+    response = client.post("/chat", json={"message": "One more message"})
+    assert response.status_code == 429
+    api._request_times.clear()
