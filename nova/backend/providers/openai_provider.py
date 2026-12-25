@@ -9,7 +9,7 @@ class OpenAIProvider:
         self.model = os.getenv("OPENAI_MODEL", "gpt-4.1-mini")
 
         self.client = (
-            OpenAI(api_key=self.api_key)
+            OpenAI(api_key=self.api_key, timeout=30.0, max_retries=2)
             if self.api_key
             else None
         )
