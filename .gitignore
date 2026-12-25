@@ -15,3 +15,8 @@ venv/
 secrets/
 secrets/
 .pytest_cache/
+
+# Temporary editor files
+*.swp
+*.swo
+*~
