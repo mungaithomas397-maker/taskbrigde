@@ -36,3 +36,17 @@ def test_empty_message(monkeypatch):
 def test_greeting(monkeypatch):
     monkeypatch.setattr(ai_provider, "is_available", lambda: False)
     assert "Hello" in process_message("Hello NOVA")
+
+def test_ai_failure_uses_local_knowledge(monkeypatch):
+    monkeypatch.setattr(ai_provider, "is_available", lambda: True)
+
+    def simulate_failure(message):
+        raise RuntimeError("AI service unavailable")
+
+    monkeypatch.setattr(ai_provider, "generate_response", simulate_failure)
+
+    result = process_message("What services do you offer")
+
+    assert "Digital Solutions" in result
+    assert "Task Assistance" in result
+    assert "Customer Support" in result

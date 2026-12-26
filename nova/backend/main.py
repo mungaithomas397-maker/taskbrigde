@@ -125,16 +125,16 @@ def process_message(message, history=None):
     if not message:
         return "Please enter a message."
 
+    ai_error = False
+
     if ai_provider.is_available():
         try:
             response = ai_provider.generate_response(message)
             if response:
                 return response
+            ai_error = True
         except Exception:
-            return (
-                "I'm having trouble connecting to my AI service "
-                "right now. Please try again shortly."
-            )
+            ai_error = True
 
     knowledge_response = get_knowledge_response(message, history)
     if knowledge_response:
@@ -155,6 +155,12 @@ def process_message(message, history=None):
         return (
             "I can respond to messages, provide system status, "
             "and assist with basic TASKBRIDGE requests."
+        )
+
+    if ai_error:
+        return (
+            "I'm having trouble connecting to my AI service "
+            "right now. Please try again shortly."
         )
 
     return (
