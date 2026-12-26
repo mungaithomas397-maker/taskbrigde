@@ -50,3 +50,8 @@ def test_ai_failure_uses_local_knowledge(monkeypatch):
     assert "Digital Solutions" in result
     assert "Task Assistance" in result
     assert "Customer Support" in result
+
+
+def test_contact_information():
+    result = get_knowledge_response("How can I contact TASKBRIDGE?")
+    assert result.startswith("You can contact TASKBRIDGE at ")

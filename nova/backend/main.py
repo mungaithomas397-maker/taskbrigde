@@ -8,7 +8,7 @@ from datetime import datetime, timezone
 from dotenv import load_dotenv
 
 from nova.backend.providers.openai_provider import OpenAIProvider
-from nova.backend.knowledge import TASKBRIDGE_KNOWLEDGE
+from nova.backend.knowledge import TASKBRIDGE_INFO
 
 load_dotenv()
 
@@ -76,9 +76,8 @@ def get_knowledge_response(message, history=None):
         return "TASKBRIDGE's mission is to make accessing digital services simpler, more convenient, and more efficient."
 
     if any(word in text for word in ["contact", "email", "reach"]):
-        for line in TASKBRIDGE_KNOWLEDGE.splitlines():
-            if "Email:" in line:
-                return "You can contact TASKBRIDGE at " + line.split("Email:", 1)[1].strip()
+        email = TASKBRIDGE_INFO["contact_email"]
+        return "You can contact TASKBRIDGE at " + email
 
     if "digital solutions" in text:
         return "Digital Solutions provides accessible digital assistance designed around customer needs."
