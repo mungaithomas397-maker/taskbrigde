@@ -92,7 +92,7 @@ document.addEventListener("DOMContentLoaded", () => {
     let conversationId = null;
 
     const NOVA_API_URL =
-        "https://crispy-fishstick-6vxg955p4rpvcr5qj-8002.app.github.dev";
+        "";
 
     if (!chatForm || !chatInput || !chatMessages || !sendButton) {
         return;

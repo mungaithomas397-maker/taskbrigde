@@ -15,7 +15,19 @@ def test_health_endpoint():
 def test_root_endpoint():
     response = client.get("/")
     assert response.status_code == 200
+    assert "text/html" in response.headers["content-type"]
+    assert "TASKBRIDGE" in response.text
+
+
+def test_status_endpoint():
+    response = client.get("/status")
+    assert response.status_code == 200
     assert response.json()["system"] == "NOVA"
+
+
+def test_website_assets():
+    assert client.get("/style.css").status_code == 200
+    assert client.get("/script.js").status_code == 200
 
 
 def test_chat_endpoint(monkeypatch):

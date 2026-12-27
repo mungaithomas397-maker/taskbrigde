@@ -7,11 +7,30 @@ from fastapi import FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 from typing import Optional
+from pathlib import Path
+from fastapi.responses import FileResponse
 from nova.backend.main import get_system_status, process_message
 
 logger = logging.getLogger(__name__)
 
 app = FastAPI(title="NOVA API", version="1.0.0")
+
+PROJECT_ROOT = Path(__file__).resolve().parents[2]
+
+
+@app.get("/", include_in_schema=False)
+def website_home():
+    return FileResponse(PROJECT_ROOT / "index.html")
+
+
+@app.get("/style.css", include_in_schema=False)
+def website_css():
+    return FileResponse(PROJECT_ROOT / "style.css", media_type="text/css")
+
+
+@app.get("/script.js", include_in_schema=False)
+def website_javascript():
+    return FileResponse(PROJECT_ROOT / "script.js", media_type="application/javascript")
 
 RATE_LIMIT = 5
 RATE_WINDOW = 60
@@ -40,7 +59,7 @@ class ChatRequest(BaseModel):
     conversation_id: Optional[str] = Field(default=None, max_length=100)
 
 
-@app.get("/")
+@app.get("/status")
 def home():
     return get_system_status()
 
