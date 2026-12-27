@@ -85,13 +85,14 @@ def test_chat_rejects_overlong_message():
     assert response.status_code == 422
 
 
-def test_chat_handles_processing_error(monkeypatch):
+def test_chat_handles_processing_error(monkeypatch, caplog):
     def fail_processing(message, history):
         raise RuntimeError("Internal database details")
     monkeypatch.setattr(api, "process_message", fail_processing)
     response = client.post("/chat", json={"message": "Hello"})
     assert response.status_code == 500
     assert "Internal database details" not in response.text
+    assert "NOVA message processing failed" in caplog.text
 
 
 def test_cors_allows_taskbridge_origin():
@@ -114,3 +115,8 @@ def test_chat_rate_limit(monkeypatch):
     response = client.post("/chat", json={"message": "One more message"})
     assert response.status_code == 429
     api._request_times.clear()
+
+
+def test_chat_rejects_overlong_conversation_id():
+    response = client.post("/chat", json={"message": "Hello", "conversation_id": "A" * 101})
+    assert response.status_code == 422

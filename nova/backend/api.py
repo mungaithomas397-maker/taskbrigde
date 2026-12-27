@@ -1,3 +1,4 @@
+import logging
 from uuid import uuid4
 from collections import defaultdict, deque
 from time import monotonic
@@ -7,6 +8,8 @@ from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 from typing import Optional
 from nova.backend.main import get_system_status, process_message
+
+logger = logging.getLogger(__name__)
 
 app = FastAPI(title="NOVA API", version="1.0.0")
 
@@ -34,7 +37,7 @@ app.add_middleware(
 
 class ChatRequest(BaseModel):
     message: str = Field(..., max_length=2000)
-    conversation_id: Optional[str] = None
+    conversation_id: Optional[str] = Field(default=None, max_length=100)
 
 
 @app.get("/")
@@ -61,6 +64,7 @@ def chat(request: ChatRequest, http_request: Request):
     try:
         response = process_message(request.message, history)
     except Exception:
+        logger.exception("NOVA message processing failed")
         raise HTTPException(status_code=500, detail="NOVA could not process your request. Please try again.")
 
     conversation_memory.add_message(
