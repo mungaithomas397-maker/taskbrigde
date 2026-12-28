@@ -40,7 +40,7 @@ def test_greeting(monkeypatch):
 def test_ai_failure_uses_local_knowledge(monkeypatch):
     monkeypatch.setattr(ai_provider, "is_available", lambda: True)
 
-    def simulate_failure(message):
+    def simulate_failure(message, history=None):
         raise RuntimeError("AI service unavailable")
 
     monkeypatch.setattr(ai_provider, "generate_response", simulate_failure)

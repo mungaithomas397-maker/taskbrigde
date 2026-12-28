@@ -128,7 +128,7 @@ def process_message(message, history=None):
 
     if ai_provider.is_available():
         try:
-            response = ai_provider.generate_response(message)
+            response = ai_provider.generate_response(message, history)
             if response:
                 return response
             ai_error = True

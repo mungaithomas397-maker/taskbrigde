@@ -17,9 +17,17 @@ class OpenAIProvider:
     def is_available(self):
         return self.client is not None
 
-    def generate_response(self, message):
+    def generate_response(self, message, history=None):
         if not self.client:
             return None
+
+        conversation = [
+            {"role": item["role"], "content": item["content"]}
+            for item in (history or [])[-10:]
+            if item.get("role") in ("user", "assistant")
+            and isinstance(item.get("content"), str)
+        ]
+        conversation.append({"role": "user", "content": message})
 
         response = self.client.responses.create(
             model=self.model,
@@ -31,7 +39,7 @@ class OpenAIProvider:
                 "or contact details.\n\n"
                 + TASKBRIDGE_KNOWLEDGE
             ),
-            input=message
+            input=conversation
         )
 
         return response.output_text
