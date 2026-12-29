@@ -27,91 +27,49 @@ def get_system_status():
 
 
 def get_knowledge_response(message, history=None):
-    text = message.lower()
+    text = message.lower().strip()
     history = history or []
 
-    previous = " ".join(
-        item["content"].lower()
-        for item in history
-        if item["role"] == "assistant"
-    )
+    previous = ""
+    for item in reversed(history):
+        if item.get("role") == "assistant":
+            previous = item.get("content", "").lower()
+            break
+
+    services = {
+        "digital solutions": "Digital Solutions provides accessible digital assistance designed around customer needs.",
+        "task assistance": "Task Assistance helps customers identify and connect with solutions for everyday tasks.",
+        "customer support": "TASKBRIDGE Customer Support focuses on communication, reliability, and a positive customer experience."
+    }
 
     if "taskbridge offers:" in previous:
-        services = {
-            "first": (
-                "Digital Solutions provides accessible digital "
-                "assistance designed around customer needs."
-            ),
-            "second": (
-                "Task Assistance helps customers identify and "
-                "connect with solutions for their everyday tasks."
-            ),
-            "third": (
-                "Customer Support focuses on communication, "
-                "reliability, and a positive customer experience."
-            )
-        }
+        if any(term in text for term in ["first one", "first service", "number one"]):
+            return services["digital solutions"]
+        if any(term in text for term in ["second one", "second service", "number two"]):
+            return services["task assistance"]
+        if any(term in text for term in ["third one", "third service", "number three", "last one", "last service"]):
+            return services["customer support"]
 
-        if any(term in text for term in [
-            "first one", "first service", "number one"
-        ]):
-            return services["first"]
+    for name, response in services.items():
+        if name in text:
+            return response
 
-        if any(term in text for term in [
-            "second one", "second service", "number two"
-        ]):
-            return services["second"]
-
-        if any(term in text for term in [
-            "third one", "third service", "number three",
-            "last one", "last service"
-        ]):
-            return services["third"]
-
-
-    if any(word in text for word in ["service", "services", "offer"]):
+    if any(term in text for term in ["what services", "which services", "list your services", "services do you offer", "what does taskbridge offer"]):
         return "TASKBRIDGE offers: 1. Digital Solutions — accessible digital assistance. 2. Task Assistance — help with everyday tasks. 3. Customer Support — communication and customer assistance."
 
-    if any(word in text for word in ["mission", "purpose", "goal"]):
+    if any(term in text for term in ["mission", "purpose", "goal"]):
         return "TASKBRIDGE's mission is to make accessing digital services simpler, more convenient, and more efficient."
 
-    if any(word in text for word in ["contact", "email", "reach"]):
-        email = TASKBRIDGE_INFO["contact_email"]
-        return "You can contact TASKBRIDGE at " + email
+    if any(term in text for term in ["contact", "email", "reach"]):
+        return "You can contact TASKBRIDGE at " + TASKBRIDGE_INFO["contact_email"]
 
-    if "digital solutions" in text:
-        return "Digital Solutions provides accessible digital assistance designed around customer needs."
-
-    if "task assistance" in text:
-        return "Task Assistance helps customers identify and connect with solutions for everyday tasks."
-
-    if "customer support" in text:
-        return "TASKBRIDGE Customer Support focuses on communication, reliability, and a positive customer experience."
-
-    if any(phrase in text for phrase in [
-        "give me an example", "tell me more",
-        "explain further", "how does that help",
-        "can you explain"
-    ]):
-        if "task assistance" in previous:
-            return (
-                "Task Assistance helps customers identify "
-                "solutions for everyday tasks. For example, "
-                "NOVA can explain TASKBRIDGE services and "
-                "guide customers towards relevant assistance."
-            )
-
+    if any(phrase in text for phrase in ["give me an example", "tell me more", "explain further", "how does that help", "can you explain"]):
         if "digital solutions" in previous:
-            return (
-                "Digital Solutions provides accessible digital "
-                "assistance designed around customer needs."
-            )
-
+            return services["digital solutions"]
+        if "task assistance" in previous:
+            return services["task assistance"]
         if "customer support" in previous:
-            return (
-                "Customer Support focuses on clear communication "
-                "and a positive customer experience."
-            )
+            return services["customer support"]
 
     return None
 
@@ -141,7 +99,7 @@ def process_message(message, history=None):
 
     lower_message = message.lower()
 
-    if any(word in lower_message for word in ["hello", "hi", "hey"]):
+    if any(word.strip(chr(44)+chr(46)+chr(63)+chr(59)+chr(58)) in ["hello", "hi", "hey"] for word in lower_message.split()):
         return "Hello! I am NOVA. How can I assist you?"
 
     if "your name" in lower_message:

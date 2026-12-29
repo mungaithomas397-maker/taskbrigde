@@ -55,3 +55,28 @@ def test_ai_failure_uses_local_knowledge(monkeypatch):
 def test_contact_information():
     result = get_knowledge_response("How can I contact TASKBRIDGE?")
     assert result.startswith("You can contact TASKBRIDGE at ")
+
+
+def test_unrelated_word_does_not_trigger_greeting(monkeypatch):
+    monkeypatch.setattr(ai_provider, "is_available", lambda: False)
+    result = process_message("This is an update")
+    assert result != "Hello! I am NOVA. How can I assist you?"
+
+
+def test_unrelated_offer_does_not_trigger_services():
+    result = get_knowledge_response("I can offer some help with mathematics")
+    assert result is None
+
+
+def test_followup_uses_most_recent_service():
+    history = [
+        {"role": "assistant", "content": "Task Assistance helps with everyday tasks."},
+        {"role": "assistant", "content": "Digital Solutions provides digital assistance."}
+    ]
+    result = get_knowledge_response("Tell me more", history)
+    assert "Digital Solutions" in result
+
+
+def test_greeting_with_punctuation(monkeypatch):
+    monkeypatch.setattr(ai_provider, "is_available", lambda: False)
+    assert "Hello" in process_message("Hello, NOVA!")
